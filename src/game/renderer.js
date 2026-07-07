@@ -1,4 +1,5 @@
 import { TILE, COLORS, ENEMY_TYPES, PLAYER } from '../constants';
+import { LEVELS, TOTAL_LEVELS } from '../maps';
 
 export function render(ctx, engine, screenW, screenH) {
   const cam = engine.camera;
@@ -1016,7 +1017,8 @@ function drawHUD(ctx, engine, w, h) {
   ctx.textAlign = 'center';
   ctx.font = 'bold 14px monospace';
   ctx.fillStyle = '#FFF';
-  ctx.fillText(`Level ${engine.level}: ${engine.level === 1 ? 'The Road to Batsylvania' : 'Batsylvania Castle'}`, w / 2, 20);
+  const lvlName = LEVELS[engine.level]?.name || 'Unknown';
+  ctx.fillText(`Level ${engine.level}: ${lvlName}`, w / 2, 20);
 
   // Power-up notification
   if (p.powerUpTimer > 0) {
@@ -1059,5 +1061,5 @@ function drawLevelComplete(ctx, w, h, level) {
 
   ctx.font = '20px monospace';
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillText(level < 2 ? 'Press ENTER to continue to Level 2' : 'YOU HAVE CONQUERED BATSylvania!', w / 2, h / 2 + 20);
+  ctx.fillText(level < TOTAL_LEVELS ? `Press ENTER to continue to Level ${level + 1}` : 'YOU HAVE CONQUERED BATSylvania!', w / 2, h / 2 + 20);
 }

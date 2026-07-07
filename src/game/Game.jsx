@@ -1,6 +1,6 @@
 import { useRef, useEffect, useCallback, useState } from 'react';
 import { TILE, SCREEN_TILES_X, SCREEN_TILES_Y, KEYS } from '../constants';
-import { LEVEL_1, LEVEL_1_ENEMIES } from '../maps';
+import { LEVELS, TOTAL_LEVELS } from '../maps';
 import { GameEngine } from './engine';
 import { render } from './renderer';
 
@@ -19,14 +19,12 @@ export default function Game() {
   const [showWeaponSelect, setShowWeaponSelect] = useState(false);
 
   const initLevel = useCallback((lvl, keepProgress = false) => {
-    let mapData, enemies;
-    if (lvl === 1) {
-      mapData = LEVEL_1;
-      enemies = LEVEL_1_ENEMIES;
-    } else {
-      mapData = LEVEL_1;
-      enemies = LEVEL_1_ENEMIES;
+    const levelDef = LEVELS[lvl];
+    if (!levelDef) {
+      console.error(`Level ${lvl} not found in LEVELS registry`);
+      return;
     }
+    const { map, enemies } = levelDef;
 
     // Save progression from current player
     let savedProgress = null;
@@ -39,7 +37,7 @@ export default function Game() {
       };
     }
 
-    engineRef.current = new GameEngine(mapData, enemies);
+    engineRef.current = new GameEngine(map, enemies);
     engineRef.current.level = lvl;
 
     // Restore progression
@@ -105,7 +103,7 @@ export default function Game() {
       // Next level — preserve progression
       if ((key === 'enter' || key === ' ') && gameState === 'levelcomplete') {
         const nextLevel = level + 1;
-        if (nextLevel <= 2) {
+        if (nextLevel <= TOTAL_LEVELS) {
           initLevel(nextLevel, true);
           setLevel(nextLevel);
           setGameState('playing');
